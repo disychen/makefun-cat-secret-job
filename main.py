@@ -54,21 +54,14 @@ def read_artwork(path):
 
 
 def output_path():
-    """Pick /output/entry.png, falling back to ./output/entry.png."""
-    try:
-        os.makedirs("/output", exist_ok=True)
-        os.chmod("/output", 0o755)
-        probe = os.path.join("/output", ".write-probe")
-        with open(probe, "wb") as handle:
-            handle.write(b"")
-        os.remove(probe)
-        return os.path.join("/output", "entry.png")
-    except OSError:
-        here = os.path.dirname(os.path.abspath(__file__))
-        folder = os.path.join(here, "output")
-        os.makedirs(folder, exist_ok=True)
-        os.chmod(folder, 0o755)
+    """Pick $MAKEFUN_OUTPUT_DIR/entry.png (the grader's /output)."""
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    if os.path.isdir(folder) and os.access(folder, os.W_OK):
         return os.path.join(folder, "entry.png")
+    here = os.path.dirname(os.path.abspath(__file__))
+    folder = os.path.join(here, "output")
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, "entry.png")
 
 
 def main():
